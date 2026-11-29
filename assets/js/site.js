@@ -234,6 +234,14 @@
   const afterLoad = (fn) => (document.readyState === 'complete'
     ? setTimeout(fn, 300)
     : window.addEventListener('load', () => setTimeout(fn, 300), { once: true }));
+  // App Store 答了这一版有多大，就把页面上写的大小（[data-ios-size]，写死的是估的数）换成它：iPhone 出新版不用改网页。
+  // 写法同 App：不到 1 GB 写 MB（取到十位），够了写一位小数的 GB
+  const showIosSize = (data) => {
+    const b = Number(data && data.results && data.results[0] && data.results[0].fileSizeBytes);
+    if (!(b > 0)) return;
+    const t = b >= 1e9 ? (b / 1e9).toFixed(1) + '\u00a0GB' : Math.round(b / 1e7) * 10 + '\u00a0MB';
+    $$('[data-ios-size]').forEach((el) => { el.textContent = '约 ' + t; });
+  };
   afterLoad(function checkStore() {
     const links = $$('a[href*="apps.apple.com"]');
     if (!links.length) return;
@@ -260,7 +268,7 @@
       const cb = '__gtStore_' + c + stamp;
       const s = document.createElement('script');
       window[cb] = (data) => {
-        if (data && data.resultCount > 0) finish(true);
+        if (data && data.resultCount > 0) { showIosSize(data); finish(true); }
         else if (++no === STORE_REGIONS.length) finish(false);
       };
       s.onerror = () => finish(null);
