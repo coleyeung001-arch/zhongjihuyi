@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   try {
-    const ENDPOINT = 'https://217.216.189.224/jifa/hit';
+    const ENDPOINT = 'https://api.zhongjihuyi.com:8443/jifa/hit';
     const me = document.currentScript;
     const page = (me && me.dataset.page) || 'other';
     const host = location.hostname;
